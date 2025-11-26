@@ -1,0 +1,60 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+const { pet } = Astro.props as { pet: CollectionEntry<'pets'> };
+const statusColors: Record<string, string> = {
+	available: 'text-emerald-300 bg-emerald-400/10',
+	pending: 'text-amber-300 bg-amber-400/10',
+	fostered: 'text-sky-300 bg-sky-400/10'
+};
+---
+
+<article
+	class="group flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/5 shadow-2xl shadow-slate-950/50 transition hover:-translate-y-1 hover:border-emerald-300/60"
+	data-species={pet.data.species}
+	data-size={pet.data.size}
+	data-pet-card
+>
+	<div class="relative h-56 overflow-hidden">
+		<img
+			src={pet.data.heroImage}
+			alt={pet.data.name}
+			class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+			loading="lazy"
+		/>
+		<span
+			class={`absolute left-4 top-4 rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide ${statusColors[pet.data.adoptionStatus]}`}
+			data-status-badge
+		>
+			{pet.data.adoptionStatus}
+		</span>
+	</div>
+	<div class="flex flex-1 flex-col gap-4 p-6">
+		<div>
+			<h3 class="text-xl font-semibold text-white">{pet.data.name}</h3>
+			<p class="text-sm text-slate-300">
+				{pet.data.breed} · {pet.data.age}
+			</p>
+		</div>
+		<p class="text-sm text-slate-400">{pet.data.description}</p>
+		<div class="mt-auto space-y-3 text-sm">
+			<div class="flex flex-wrap gap-2 text-xs">
+				{pet.data.tags.slice(0, 3).map(tag => (
+					<span class="rounded-full border border-white/10 px-3 py-1 text-slate-200" key={tag}>
+						{tag}
+					</span>
+				))}
+			</div>
+			<div class="flex items-center justify-between text-slate-200">
+				<span>{pet.data.location}</span>
+				<a
+					class="rounded-full bg-white px-4 py-2 text-xs font-bold uppercase tracking-wide text-slate-950"
+					href={`/contact?pet=${pet.slug}`}
+				>
+					Meet {pet.data.name}
+				</a>
+			</div>
+		</div>
+	</div>
+</article>
+

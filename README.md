@@ -1,46 +1,56 @@
-# Astro Starter Kit: Basics
+# PetAtlas · Astro + Tailwind
 
-```sh
-npm create astro@latest -- --template basics
+Modern pet adoption microsite with content collections, Tailwind-powered layout, and Netlify-friendly inquiry flows.
+
+## Stack
+
+- [Astro 5](https://astro.build/) w/ islands only where needed
+- Tailwind CSS v4 (via `@tailwindcss/vite`)
+- Markdown content collections for pets + blog posts (`astro:content`)
+
+## Structure
+
 ```
-
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
-
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
 /
 ├── public/
 │   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
+├── src/
+│   ├── components/        # Nav, footer, cards
+│   ├── content/
+│   │   ├── blog/*.md      # Field notes posts
+│   │   └── pets/*.md      # Adoption profiles
+│   ├── layouts/Layout.astro
+│   ├── pages/             # index, gallery, blog, contact
+│   ├── styles/global.css  # Tailwind + custom theme
+│   └── env.d.ts           # Astro content typing
+├── astro.config.mjs
+├── package.json
+└── tsconfig.json
 ```
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+## Content authoring
 
-## 🧞 Commands
+### Pets (`src/content/pets/*.md`)
 
-All commands are run from the root of the project, from a terminal:
+Frontmatter schema: name, species, breed, age, size (`Small|Medium|Large`), gender, location, intakeDate, adoptionStatus (`available|pending|fostered`), temperament[], tags[], heroImage (URL or /path), optional gallery[], description, featured, fee.
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+### Blog (`src/content/blog/*.md`)
 
-## 👀 Want to learn more?
+Frontmatter schema: title, description, publishDate, author, optional coverImage, tags[], featured, draft.
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Run `npm run dev` to get hot-reloading when editing markdown. New entries automatically surface across pages through `getCollection`.
+
+## Commands
+
+| Command         | Description                         |
+| -------------- | ----------------------------------- |
+| `npm install`  | Install dependencies                |
+| `npm run dev`  | Start dev server (default: 4321)    |
+| `npm run build`| Production build to `dist/`         |
+| `npm run preview` | Preview the production build     |
+
+## Deployment notes
+
+- Static output; deploy to any static host (Netlify, Vercel, Cloudflare).  
+- Contact + newsletter forms include `data-netlify="true"` hooks—no JS required.  
+- Remember to set `SITE` env var or `site` in `astro.config.mjs` for accurate canonical URLs once deployed.

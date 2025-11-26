@@ -1,0 +1,26 @@
+---
+import type { CollectionEntry } from 'astro:content';
+const { post } = Astro.props as { post: CollectionEntry<'blog'> };
+const formattedDate = new Intl.DateTimeFormat('en', {
+	month: 'short',
+	day: 'numeric',
+	year: 'numeric'
+}).format(post.data.publishDate);
+---
+
+<article class="flex h-full flex-col rounded-3xl border border-white/10 bg-white/5 p-6 text-slate-200">
+	<div class="flex items-center justify-between text-xs uppercase tracking-wide text-slate-400">
+		<span>{formattedDate}</span>
+		<span>{post.data.author}</span>
+	</div>
+	<h3 class="mt-4 text-2xl font-semibold text-white">{post.data.title}</h3>
+	<p class="mt-2 text-sm text-slate-300">{post.data.description}</p>
+	<div class="mt-auto flex flex-wrap gap-2 pt-4 text-xs text-slate-300">
+		{post.data.tags.slice(0, 3).map(tag => (
+			<span key={tag} class="rounded-full border border-white/10 px-3 py-1">
+				{tag}
+			</span>
+		))}
+	</div>
+</article>
+

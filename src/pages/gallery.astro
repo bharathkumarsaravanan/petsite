@@ -1,0 +1,126 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PetCard from '../components/PetCard.astro';
+import { getCollection } from 'astro:content';
+
+const pets = (await getCollection('pets')).sort(
+	(a, b) => b.data.intakeDate.valueOf() - a.data.intakeDate.valueOf()
+);
+
+const speciesOptions = Array.from(new Set(pets.map(p => p.data.species)));
+const sizeOptions = Array.from(new Set(pets.map(p => p.data.size)));
+const statusOptions = Array.from(new Set(pets.map(p => p.data.adoptionStatus)));
+---
+
+<Layout title="Adoption Gallery · PetAtlas" description="Filter-ready pet profiles with training notes, health context, and next steps.">
+	<section class="mx-auto max-w-6xl px-6 py-16">
+		<div class="max-w-3xl">
+			<p class="text-sm uppercase tracking-[0.3em] text-emerald-300">Gallery</p>
+			<h1 class="mt-4 text-4xl font-semibold text-white">Every pet ships with context</h1>
+			<p class="mt-4 text-slate-300">
+				Filter by species, size, and adoption status. Each profile links to vetted behavior notes,
+				transport-ready files, and post-adoption coaching.
+			</p>
+		</div>
+
+		<div class="mt-10 rounded-3xl border border-white/10 bg-white/5 p-6">
+			<form class="grid gap-4 md:grid-cols-4">
+				<input
+					type="search"
+					name="search"
+					placeholder="Search by name, tag, or city"
+					class="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-emerald-300 focus:outline-none md:col-span-2"
+					data-filter="text"
+				/>
+				<select
+					name="species"
+					class="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white focus:border-emerald-300 focus:outline-none"
+					data-filter="species"
+				>
+					<option value="">Species</option>
+					{speciesOptions.map(option => (
+						<option value={option}>{option}</option>
+					))}
+				</select>
+				<select
+					name="size"
+					class="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white focus:border-emerald-300 focus:outline-none"
+					data-filter="size"
+				>
+					<option value="">Size</option>
+					{sizeOptions.map(option => (
+						<option value={option}>{option}</option>
+					))}
+				</select>
+				<select
+					name="status"
+					class="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white focus:border-emerald-300 focus:outline-none"
+					data-filter="status"
+				>
+					<option value="">Availability</option>
+					{statusOptions.map(option => (
+						<option value={option}>{option}</option>
+					))}
+				</select>
+			</form>
+		</div>
+
+		<div class="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3" data-gallery-grid>
+			{pets.map(pet => (
+				<PetCard pet={pet} />
+			))}
+		</div>
+		<p class="mt-6 hidden text-sm text-slate-400" data-empty-message>
+			No pets match those filters yet. Reset and we’ll show the full roster.
+		</p>
+		<p class="mt-6 text-sm text-slate-400">
+			Need transport notes, vet histories, or trainer contacts? Email
+			<a class="text-emerald-300" href="mailto:adoptions@petatlas.org">adoptions@petatlas.org</a>.
+		</p>
+	</section>
+
+	<script type="module">
+		const controls = document.querySelectorAll('[data-filter]');
+		const cards = Array.from(document.querySelectorAll('[data-pet-card]'));
+		const grid = document.querySelector('[data-gallery-grid]');
+		const emptyMessage = document.querySelector('[data-empty-message]');
+
+		const getValue = selector => {
+			const el = document.querySelector(selector);
+			if (!el) return '';
+			if ('value' in el) return el.value;
+			return '';
+		};
+
+		const filterCards = () => {
+			const text = getValue('[data-filter="text"]').toLowerCase();
+			const species = getValue('[data-filter="species"]');
+			const size = getValue('[data-filter="size"]');
+			const status = getValue('[data-filter="status"]');
+
+			let shown = 0;
+			cards.forEach(card => {
+				const matchesText =
+					!text ||
+					card.textContent?.toLowerCase().includes(text) ||
+					card.dataset.species?.toLowerCase().includes(text) ||
+					card.dataset.size?.toLowerCase().includes(text);
+				const matchesSpecies = !species || card.dataset.species === species;
+				const matchesSize = !size || card.dataset.size === size;
+				const statusBadge = card.querySelector('[data-status-badge]');
+				const matchesStatus = !status || statusBadge?.textContent?.toLowerCase().includes(status.toLowerCase());
+				const isVisible = matchesText && matchesSpecies && matchesSize && matchesStatus;
+				card.style.display = isVisible ? 'flex' : 'none';
+				if (isVisible) shown += 1;
+			});
+
+			const isEmpty = shown === 0;
+			if (grid) grid.dataset.empty = isEmpty ? 'true' : 'false';
+			if (emptyMessage) emptyMessage.style.display = isEmpty ? 'block' : 'none';
+		};
+
+		controls.forEach(control => control.addEventListener('input', filterCards));
+		filterCards();
+	</script>
+</Layout>
+

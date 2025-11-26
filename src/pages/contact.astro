@@ -1,0 +1,112 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+
+const pets = await getCollection('pets');
+const selectedPet = Astro.url.searchParams.get('pet') ?? '';
+---
+
+<Layout title="Visit · PetAtlas" description="Book a kennel walkthrough or virtual matchmaking call.">
+	<section class="mx-auto max-w-6xl px-6 py-16">
+		<div class="grid gap-12 lg:grid-cols-[1.2fr,0.8fr]">
+			<div>
+				<p class="text-sm uppercase tracking-[0.3em] text-emerald-300">Contact</p>
+				<h1 class="mt-4 text-4xl font-semibold text-white">Book a walkthrough or matchmaking call</h1>
+				<p class="mt-4 text-slate-300">
+					Weekday calls cover medical history, transport logistics, and post-adoption coaching. Saturday walkthroughs
+					include kennel tours and structured meet-and-greets.
+				</p>
+				<form
+					class="mt-8 space-y-5 rounded-3xl border border-white/10 bg-white/5 p-6"
+					name="adoption-inquiry"
+					data-netlify="true"
+					method="POST"
+				>
+					<input type="hidden" name="form-name" value="adoption-inquiry" />
+					<div class="space-y-2">
+						<label class="text-sm text-slate-300" for="name">Full name</label>
+						<input
+							id="name"
+							name="name"
+							required
+							class="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder-slate-500 focus:border-emerald-300 focus:outline-none"
+							placeholder="Jordan Lee"
+						/>
+					</div>
+					<div class="space-y-2">
+						<label class="text-sm text-slate-300" for="email">Email</label>
+						<input
+							id="email"
+							type="email"
+							name="email"
+							required
+							class="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder-slate-500 focus:border-emerald-300 focus:outline-none"
+							placeholder="you@email.com"
+						/>
+					</div>
+					<div class="space-y-2">
+						<label class="text-sm text-slate-300" for="pet">Which pet?</label>
+						<select
+							id="pet"
+							name="pet"
+							class="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-white focus:border-emerald-300 focus:outline-none"
+						>
+							<option value="">Still browsing</option>
+							{pets.map(pet => (
+								<option value={pet.slug} selected={selectedPet === pet.slug}>
+									{pet.data.name}
+								</option>
+							))}
+						</select>
+					</div>
+					<div class="space-y-2">
+						<label class="text-sm text-slate-300" for="message">Notes</label>
+						<textarea
+							id="message"
+							name="message"
+							required
+							rows={5}
+							class="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder-slate-500 focus:border-emerald-300 focus:outline-none"
+							placeholder="Tell us about your lifestyle, other pets, or timeline."
+						></textarea>
+					</div>
+					<button
+						type="submit"
+						class="w-full rounded-full bg-emerald-400/90 px-6 py-3 font-semibold text-slate-950 transition hover:bg-emerald-300"
+					>
+						Send request
+					</button>
+				</form>
+			</div>
+			<div class="rounded-3xl border border-white/10 bg-gradient-to-b from-emerald-500/10 to-transparent p-6">
+				<h2 class="text-2xl font-semibold text-white">Visit details</h2>
+				<ul class="mt-6 space-y-4 text-slate-300">
+					<li>
+						<p class="text-sm uppercase tracking-[0.3em] text-emerald-300">Location</p>
+						<p class="text-lg text-white">320 Rescue Lane, San Jose CA</p>
+						<p class="text-sm text-slate-400">Parking lot opens 15 minutes before your slot.</p>
+					</li>
+					<li>
+						<p class="text-sm uppercase tracking-[0.3em] text-emerald-300">Communication</p>
+						<p class="text-lg text-white">Text Hotline · (669) 555-0193</p>
+						<p class="text-sm text-slate-400">We reply in under 5 minutes during open hours.</p>
+					</li>
+					<li>
+						<p class="text-sm uppercase tracking-[0.3em] text-emerald-300">Walkthrough cadence</p>
+						<p class="text-lg text-white">Thu–Fri virtual | Sat in-person</p>
+						<p class="text-sm text-slate-400">Need a special slot? Mention it in the form.</p>
+					</li>
+				</ul>
+				<div class="mt-8 rounded-2xl border border-white/10 bg-slate-950/60 p-4 text-sm text-slate-400">
+					<p class="font-semibold text-white">Prep checklist</p>
+					<ul class="mt-3 list-disc space-y-2 pl-4">
+						<li>Proof of residence or landlord approval</li>
+						<li>Photos of current pet setup</li>
+						<li>Two reference contacts</li>
+					</ul>
+				</div>
+			</div>
+		</div>
+	</section>
+</Layout>
+

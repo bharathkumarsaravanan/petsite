@@ -1,11 +1,137 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
+import PetCard from '../components/PetCard.astro';
+import PostCard from '../components/PostCard.astro';
+import { getCollection } from 'astro:content';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const pets = await getCollection('pets');
+const featuredPets = pets.filter(pet => pet.data.featured).slice(0, 3);
+
+const posts = (await getCollection('blog'))
+	.filter(post => !post.data.draft)
+	.sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf());
+
+const latestPosts = posts.slice(0, 2);
 ---
 
-<Layout>
-	<Welcome />
+<Layout title="PetAtlas · Rescue faster with modern adoption flows">
+	<section class="relative overflow-hidden">
+		<div class="absolute inset-0 -z-10">
+			<div class="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(52,211,153,0.25),_transparent_55%)]" />
+		</div>
+		<div class="mx-auto flex max-w-6xl flex-col gap-16 px-6 pb-20 pt-16 md:flex-row md:items-center">
+			<div class="md:w-1/2">
+				<p class="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-300">Community rescue</p>
+				<h1 class="mt-4 text-4xl font-semibold leading-tight text-white md:text-5xl">
+					Browse transparent pet profiles, adopt faster, and keep support in the loop.
+				</h1>
+				<p class="mt-6 text-lg text-slate-300">
+					Verified temperament notes, health context, and actionable next steps. Built for
+					Bay Area adopters, fosters, and transport partners who hate guesswork.
+				</p>
+				<div class="mt-8 flex flex-wrap gap-4">
+					<a
+						href="/gallery"
+						class="rounded-full bg-emerald-400/90 px-6 py-3 font-semibold text-slate-950 shadow-lg shadow-emerald-500/30 transition hover:bg-emerald-300"
+					>
+						Explore pets
+					</a>
+					<a
+						href="/contact"
+						class="rounded-full border border-white/20 px-6 py-3 font-semibold text-white hover:border-emerald-300/80"
+					>
+						Schedule a visit
+					</a>
+				</div>
+				<div class="mt-10 grid gap-6 text-sm text-slate-300 md:grid-cols-3">
+					<div>
+						<p class="text-3xl font-semibold text-white">412</p>
+						<p>placements this year</p>
+					</div>
+					<div>
+						<p class="text-3xl font-semibold text-white">6 hrs</p>
+						<p>average intake publish time</p>
+					</div>
+					<div>
+						<p class="text-3xl font-semibold text-white">94%</p>
+						<p>adopters keep the same vet</p>
+					</div>
+				</div>
+			</div>
+			<div class="md:w-1/2">
+				<div class="grid gap-6 rounded-3xl border border-white/10 bg-white/5 p-6">
+					{featuredPets.map(pet => (
+						<PetCard pet={pet} />
+					))}
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="mx-auto max-w-6xl px-6 py-16">
+		<div class="grid gap-6 rounded-3xl border border-white/10 bg-white/5 p-8 md:grid-cols-3">
+			<div>
+				<p class="text-sm uppercase tracking-[0.3em] text-emerald-300">Why teams switch</p>
+				<h2 class="mt-3 text-2xl font-semibold text-white">Signal-rich pet briefs</h2>
+			</div>
+			<div class="space-y-4 text-sm text-slate-300 md:col-span-2">
+				<p>Every card pulls from behavior, medical, and foster notes so adopters know what day 1 really looks like.</p>
+				<p>Shortlist pets, export talking points, and request meetups without bouncing between spreadsheets.</p>
+			</div>
+		</div>
+		<div class="mt-10 grid gap-6 md:grid-cols-3">
+			{[
+				{
+					title: 'Behavior snapshots',
+					body: 'Temperament tags stay in sync with trainer notes so you can recommend the right fit confidently.'
+				},
+				{
+					title: 'Health transparency',
+					body: 'Upload vet PDFs once and surface digestible highlights on every profile.'
+				},
+				{
+					title: 'Aftercare loop',
+					body: 'Automatic nudges keep adopters sharing updates so the support team can follow through.'
+				}
+			].map(feature => (
+				<div
+					class="rounded-3xl border border-white/10 bg-gradient-to-b from-white/5 to-transparent p-6 text-slate-300"
+					key={feature.title}
+				>
+					<p class="text-lg font-semibold text-white">{feature.title}</p>
+					<p class="mt-3 text-sm">{feature.body}</p>
+				</div>
+			))}
+		</div>
+	</section>
+
+	<section class="mx-auto max-w-6xl px-6 py-16">
+		<div class="flex items-center justify-between gap-4">
+			<div>
+				<p class="text-sm uppercase tracking-[0.3em] text-emerald-300">Adoption gallery</p>
+				<h2 class="mt-3 text-3xl font-semibold text-white">High-signal pet profiles</h2>
+			</div>
+			<a class="text-sm font-semibold text-emerald-300" href="/gallery">View all</a>
+		</div>
+		<div class="mt-10 grid gap-6 md:grid-cols-3">
+			{pets.slice(0, 3).map(pet => (
+				<PetCard pet={pet} />
+			))}
+		</div>
+	</section>
+
+	<section class="mx-auto max-w-6xl px-6 pb-20">
+		<div class="flex items-center justify-between gap-4">
+			<div>
+				<p class="text-sm uppercase tracking-[0.3em] text-emerald-300">Field notes</p>
+				<h2 class="mt-3 text-3xl font-semibold text-white">Ops experiments worth stealing</h2>
+			</div>
+			<a class="text-sm font-semibold text-emerald-300" href="/blog">See all posts</a>
+		</div>
+		<div class="mt-10 grid gap-6 md:grid-cols-2">
+			{latestPosts.map(post => (
+				<PostCard post={post} />
+			))}
+		</div>
+	</section>
 </Layout>

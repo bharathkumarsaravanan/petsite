@@ -1,0 +1,48 @@
+<footer class="border-t border-white/10 bg-slate-950/80">
+	<div class="mx-auto grid max-w-6xl gap-8 px-6 py-12 text-sm text-slate-300 md:grid-cols-3">
+		<div>
+			<p class="text-base font-semibold text-white">PetAtlas</p>
+			<p class="mt-2 text-slate-400">
+				Community-powered pet rescue across Northern California. We invest in fast
+				intake, transparent matchmaking, and support that sticks.
+			</p>
+		</div>
+		<div>
+			<p class="font-semibold text-white">Visit</p>
+			<ul class="mt-2 space-y-1">
+				<li>Open House: Saturdays 10a–2p</li>
+				<li>320 Rescue Lane, San Jose CA</li>
+				<li>Text: (669) 555-0193</li>
+			</ul>
+		</div>
+		<div>
+			<p class="font-semibold text-white">Newsletter</p>
+			<p class="mt-2 text-slate-400">Monthly impact recaps, volunteer ops, and urgent needs.</p>
+			<form
+				class="mt-3 flex max-w-xs gap-2"
+				name="newsletter"
+				data-netlify="true"
+				method="POST"
+			>
+				<input type="hidden" name="form-name" value="newsletter" />
+				<input
+					type="email"
+					name="email"
+					required
+					placeholder="you@example.com"
+					class="flex-1 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-white placeholder-slate-500 focus:border-emerald-300 focus:outline-none"
+				/>
+				<button
+					type="submit"
+					class="rounded-full bg-emerald-400/90 px-4 py-2 font-semibold text-slate-950 transition hover:bg-emerald-300"
+				>
+					Go
+				</button>
+			</form>
+		</div>
+	</div>
+	<p class="border-t border-white/5 py-4 text-center text-xs text-slate-500">
+		Built with Astro + Tailwind. Updated {new Date().getFullYear()}.
+	</p>
+</footer>
+

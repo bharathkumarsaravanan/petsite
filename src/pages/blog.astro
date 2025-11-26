@@ -1,0 +1,52 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PostCard from '../components/PostCard.astro';
+import { getCollection } from 'astro:content';
+
+const posts = (await getCollection('blog'))
+	.filter(post => !post.data.draft)
+	.sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf());
+
+const featured = posts.find(post => post.data.featured) ?? posts[0];
+const rest = posts.filter(post => post.id !== featured.id);
+---
+
+<Layout title="Field Notes · PetAtlas" description="Dispatches from transports, medical clinics, and adoption matchmaking experiments.">
+	<section class="mx-auto max-w-6xl px-6 py-16">
+		<p class="text-sm uppercase tracking-[0.3em] text-emerald-300">Field notes</p>
+		<h1 class="mt-4 text-4xl font-semibold text-white">Operational experiments from the field</h1>
+		<p class="mt-4 max-w-3xl text-slate-300">
+			We publish the playbooks we test—vaccination clinics, foster pipelines, marketing automation—and the numbers that
+			matter. Copy freely.
+		</p>
+
+		<div class="mt-12 grid gap-8 lg:grid-cols-[2fr,1fr]">
+			{featured && (
+				<article class="rounded-3xl border border-white/10 bg-white/5 p-8">
+					<p class="text-xs uppercase tracking-[0.4em] text-emerald-300">Featured</p>
+					<h2 class="mt-4 text-3xl font-semibold text-white">{featured.data.title}</h2>
+					<p class="mt-3 text-slate-300">{featured.data.description}</p>
+					<div class="mt-6 flex flex-wrap gap-3 text-xs text-slate-300">
+						{featured.data.tags.map(tag => (
+							<span class="rounded-full border border-white/10 px-3 py-1" key={tag}>
+								{tag}
+							</span>
+						))}
+					</div>
+				</article>
+			)}
+			<div class="grid gap-4">
+				{rest.slice(0, 2).map(post => (
+					<PostCard post={post} />
+				))}
+			</div>
+		</div>
+
+		<div class="mt-12 grid gap-6 md:grid-cols-2">
+			{rest.slice(2).map(post => (
+				<PostCard post={post} />
+			))}
+		</div>
+	</section>
+</Layout>
+
